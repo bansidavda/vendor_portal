@@ -1,0 +1,82 @@
+{% extends "templates/web.html" %}
+
+{% block title %}{{ _("Check Application Status") }}{% endblock %}
+
+{% block page_content %}
+<div class="container" style="max-width: 620px; margin-top: 30px; margin-bottom: 60px;">
+	<h2>{{ _("Check Application Status") }}</h2>
+	<p class="text-muted">
+		{{ _("Enter the reference ID you received and the email you applied with.") }}
+		{{ _("Need to apply?") }} <a href="/vendor-register">{{ _("Register here") }}</a>.
+	</p>
+
+	<form id="vp-status-form" class="mt-4">
+		<div class="mb-3">
+			<label class="form-label">{{ _("Reference ID") }} *</label>
+			<input name="reference_id" class="form-control" placeholder="VOB-2026-00001" required>
+		</div>
+		<div class="mb-3">
+			<label class="form-label">{{ _("Email") }} *</label>
+			<input type="email" name="email" class="form-control" required>
+		</div>
+		<button type="submit" class="btn btn-primary" id="vp-check">{{ _("Check Status") }}</button>
+	</form>
+
+	<div id="vp-status-result" class="mt-4"></div>
+</div>
+
+<script>
+frappe.ready(function () {
+	const form = document.getElementById("vp-status-form");
+	const out = document.getElementById("vp-status-result");
+	const btn = document.getElementById("vp-check");
+
+	const BADGE = {
+		"Approved": "badge-success",
+		"Rejected": "badge-danger",
+		"Under Review": "badge-warning",
+		"Draft": "badge-secondary",
+	};
+
+	form.addEventListener("submit", function (e) {
+		e.preventDefault();
+		out.innerHTML = "";
+		btn.disabled = true;
+		const args = Object.fromEntries(new FormData(form).entries());
+
+		frappe.call({
+			method: "vendor_portal.api.get_public_onboarding_status",
+			args: args,
+			callback: function (r) {
+				btn.disabled = false;
+				const d = r.message || {};
+				if (d.error) {
+					out.innerHTML = '<div class="alert alert-danger">' + frappe.utils.escape_html(d.error) + "</div>";
+					return;
+				}
+				const cls = BADGE[d.status] || "badge-secondary";
+				let html =
+					'<div class="card"><div class="card-body">' +
+					"<h5>" + frappe.utils.escape_html(d.supplier_name || d.name) + "</h5>" +
+					"<p class='text-muted' style='margin-bottom:8px;'>" +
+					__("Reference") + ": <b>" + frappe.utils.escape_html(d.name) + "</b> &middot; " +
+					__("Category") + ": " + frappe.utils.escape_html(d.vendor_category || "-") + " &middot; " +
+					__("Submitted") + ": " + frappe.utils.escape_html(d.submitted_on || "-") +
+					"</p>" +
+					"<p>" + __("Status") + ": <span class='badge " + cls + "'>" +
+					frappe.utils.escape_html(d.status || "-") + "</span></p>";
+				if (d.status === "Rejected" && d.rejection_reason) {
+					html += "<div class='alert alert-danger' style='margin-top:8px;'>" +
+						__("Reason") + ": " + frappe.utils.escape_html(d.rejection_reason) + "</div>";
+				}
+				html += "</div></div>";
+				out.innerHTML = html;
+			},
+			error: function () {
+				btn.disabled = false;
+			},
+		});
+	});
+});
+</script>
+{% endblock %}

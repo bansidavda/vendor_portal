@@ -1,0 +1,100 @@
+{% extends "templates/web.html" %}
+
+{% block title %}{{ _("Vendor Registration") }}{% endblock %}
+
+{% block page_content %}
+<div class="container" style="max-width: 760px; margin-top: 30px; margin-bottom: 60px;">
+	<h2>{{ _("Vendor Registration") }}</h2>
+	<p class="text-muted">
+		{{ _("Submit your details to apply as a vendor. You will receive a reference ID to track your application on the") }}
+		<a href="/vendor-status">{{ _("status page") }}</a>.
+	</p>
+
+	<div id="vp-result"></div>
+
+	<form id="vp-register-form" class="mt-4">
+		<div class="row">
+			<div class="col-sm-6 mb-3">
+				<label class="form-label">{{ _("Vendor / Company Name") }} *</label>
+				<input name="supplier_name" class="form-control" required>
+			</div>
+			<div class="col-sm-6 mb-3">
+				<label class="form-label">{{ _("Legal Company Name") }} *</label>
+				<input name="company_name" class="form-control" required>
+			</div>
+			<div class="col-sm-6 mb-3">
+				<label class="form-label">{{ _("Email") }} *</label>
+				<input type="email" name="email" class="form-control" required>
+			</div>
+			<div class="col-sm-6 mb-3">
+				<label class="form-label">{{ _("Phone") }} *</label>
+				<input name="phone" class="form-control" required>
+			</div>
+			<div class="col-sm-6 mb-3">
+				<label class="form-label">{{ _("Vendor Category") }} *</label>
+				<select name="vendor_category" class="form-control" required>
+					<option value="">{{ _("Select...") }}</option>
+					{% for cat in categories %}<option value="{{ cat }}">{{ cat }}</option>{% endfor %}
+				</select>
+			</div>
+			<div class="col-sm-6 mb-3">
+				<label class="form-label">{{ _("GST Number") }} *</label>
+				<input name="gst_number" class="form-control" placeholder="e.g. 24ABCDE1234F1Z5" required>
+			</div>
+			<div class="col-sm-6 mb-3">
+				<label class="form-label">{{ _("PAN Number") }}</label>
+				<input name="pan_number" class="form-control" placeholder="e.g. ABCDE1234F">
+			</div>
+			<div class="col-sm-12 mb-3">
+				<label class="form-label">{{ _("Address Line 1") }} *</label>
+				<input name="address_line_1" class="form-control" required>
+			</div>
+			<div class="col-sm-6 mb-3">
+				<label class="form-label">{{ _("City") }} *</label>
+				<input name="city" class="form-control" required>
+			</div>
+			<div class="col-sm-6 mb-3">
+				<label class="form-label">{{ _("State") }} *</label>
+				<input name="state" class="form-control" required>
+			</div>
+		</div>
+		<button type="submit" class="btn btn-primary" id="vp-submit">{{ _("Submit Application") }}</button>
+	</form>
+</div>
+
+<script>
+frappe.ready(function () {
+	const form = document.getElementById("vp-register-form");
+	const result = document.getElementById("vp-result");
+	const btn = document.getElementById("vp-submit");
+
+	form.addEventListener("submit", function (e) {
+		e.preventDefault();
+		result.innerHTML = "";
+		btn.disabled = true;
+
+		const args = Object.fromEntries(new FormData(form).entries());
+		frappe.call({
+			method: "vendor_portal.api.register_vendor",
+			args: args,
+			callback: function (r) {
+				btn.disabled = false;
+				if (r.message && r.message.name) {
+					form.reset();
+					result.innerHTML =
+						'<div class="alert alert-success">' +
+						__("Application received! Your reference ID is") +
+						' <b>' + frappe.utils.escape_html(r.message.name) + '</b>. ' +
+						__("Save it to check your status later.") +
+						'</div>';
+					window.scrollTo(0, 0);
+				}
+			},
+			error: function () {
+				btn.disabled = false;
+			},
+		});
+	});
+});
+</script>
+{% endblock %}
