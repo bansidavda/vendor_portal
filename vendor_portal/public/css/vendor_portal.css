@@ -1,0 +1,43 @@
+/* Copyright (c) 2026, Sanskar Technologies Pvt Ltd and contributors */
+/* Vendor Portal desk styling. Loaded via app_include_css in hooks.py. */
+
+/* ---- Rating badges: color-coded by score band ------- */
+.vendor-rating-badge {
+	display: inline-block;
+	padding: 2px 8px;
+	border-radius: 10px;
+	font-weight: 600;
+	font-size: 0.85em;
+	line-height: 1.4;
+	color: #fff;
+}
+.vendor-rating-badge.rating-high {
+	background-color: #2ecc71;
+} /* >= 4 / 5 */
+.vendor-rating-badge.rating-mid {
+	background-color: #f39c12;
+} /* threshold .. 4 */
+.vendor-rating-badge.rating-low {
+	background-color: #e74c3c;
+} /* below threshold */
+
+/* ---- Blacklist indicator banner (Purchase Order / Supplier forms) ------ */
+.vendor-blacklist-banner {
+	color: #c0392b;
+	font-weight: 600;
+}
+.vendor-blacklist-banner .blacklist-icon {
+	margin-right: 6px;
+}
+
+/* ---- Low-rating warning text ------- */
+.vendor-low-rating {
+	color: #e67e22;
+	font-weight: 600;
+}
+
+/* ---- Star rating (matches the Jinja rating_stars filter output) -------- */
+.vendor-stars {
+	color: #f1c40f;
+	letter-spacing: 1px;
+}
